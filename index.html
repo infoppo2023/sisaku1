@@ -6,6 +6,7 @@
   <title>SKATER KID in 裏原宿</title>
   <style>
     * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html, body { width:100%; height:100%; }
     body {
       background:#080810;
       display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -13,61 +14,81 @@
       touch-action:none;
     }
     h1 {
-      color:#fff; font-size:clamp(0.9rem,3.5vw,1.6rem); letter-spacing:clamp(2px,1vw,6px); margin-bottom:6px;
-      text-shadow:0 0 16px #ff69b4,0 0 40px #ff69b4;
+      color:#fff; font-size:clamp(0.75rem,3vw,1.6rem); letter-spacing:clamp(1px,0.8vw,6px);
+      margin-bottom:4px; text-shadow:0 0 16px #ff69b4,0 0 40px #ff69b4;
     }
     #hud {
-      display:flex; gap:6px; margin-bottom:5px; align-items:center;
+      display:flex; gap:4px; margin-bottom:4px; align-items:center;
       flex-wrap:wrap; justify-content:center; padding:0 4px;
       width:min(860px,100vw);
     }
     .score-item {
       background:rgba(255,255,255,0.07); border:1px solid rgba(255,105,180,0.35);
-      border-radius:5px; padding:2px 10px; font-size:clamp(0.7rem,2.5vw,0.9rem);
+      border-radius:5px; padding:2px 8px; font-size:clamp(0.62rem,2.2vw,0.9rem);
       letter-spacing:1px; color:#fff;
     }
     #stageLabel {
       background:rgba(255,200,0,0.12); border:1px solid rgba(255,200,0,0.5);
-      border-radius:5px; padding:2px 10px; font-size:clamp(0.7rem,2.5vw,0.9rem);
+      border-radius:5px; padding:2px 8px; font-size:clamp(0.62rem,2.2vw,0.9rem);
       letter-spacing:1px; color:#ffe000;
     }
     #eventHud {
       background:rgba(0,0,0,0.55); border:2px solid rgba(255,255,255,0.3);
-      border-radius:6px; padding:3px 12px; font-size:clamp(0.7rem,2.2vw,0.9rem);
+      border-radius:6px; padding:2px 10px; font-size:clamp(0.62rem,2vw,0.9rem);
       letter-spacing:2px; color:#ffffff; display:none;
       font-weight:bold; text-shadow:0 0 8px currentColor;
     }
-    #jumpDots { display:flex; gap:5px; align-items:center; }
-    .jdot { width:9px; height:9px; border-radius:50%; background:#ff69b4; box-shadow:0 0 5px #ff69b4; transition:all 0.08s; }
+    #jumpDots { display:flex; gap:4px; align-items:center; }
+    .jdot { width:8px; height:8px; border-radius:50%; background:#ff69b4; box-shadow:0 0 5px #ff69b4; transition:all 0.08s; }
     .jdot.used { background:#2a2a2a; box-shadow:none; }
     #muteBtn {
       background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.2);
-      border-radius:5px; padding:2px 10px; font-size:clamp(0.65rem,2vw,0.85rem);
+      border-radius:5px; padding:2px 8px; font-size:clamp(0.6rem,1.8vw,0.85rem);
       color:rgba(255,255,255,0.7); cursor:pointer; letter-spacing:1px;
+      touch-action:manipulation;
     }
     #muteBtn:hover { background:rgba(255,255,255,0.14); }100%{background-position:300%}}
     #gameCanvas {
       border-radius:8px; display:block;
-      width:min(860px, 100vw - 8px); height:auto;
       box-shadow:0 0 40px rgba(255,105,180,0.22),0 0 80px rgba(0,255,255,0.07);
       touch-action:none;
     }
     #message {
-      margin-top:6px; font-size:clamp(0.65rem,2.5vw,0.88rem);
-      color:rgba(255,255,255,0.6); letter-spacing:2px; height:16px;
+      margin-top:4px; font-size:clamp(0.6rem,2.2vw,0.88rem);
+      color:rgba(255,255,255,0.6); letter-spacing:2px; height:14px;
     }
-    /* Mobile jump button */
+    /* Jump button — always on touch devices, bottom-right */
     #jumpBtn {
-      display:none; position:fixed; bottom:24px; right:20px;
-      width:72px; height:72px; border-radius:50%;
-      background:rgba(255,105,180,0.25); border:2px solid rgba(255,105,180,0.6);
-      color:#fff; font-size:28px; line-height:72px; text-align:center;
-      cursor:pointer; user-select:none; z-index:10;
-      box-shadow:0 0 16px rgba(255,105,180,0.4);
-      touch-action:manipulation;
+      display:none; position:fixed; bottom:20px; right:16px;
+      width:86px; height:86px; border-radius:50%;
+      background:rgba(255,105,180,0.22); border:2.5px solid rgba(255,105,180,0.7);
+      color:#fff; font-size:32px; line-height:86px; text-align:center;
+      cursor:pointer; user-select:none; z-index:20;
+      box-shadow:0 0 20px rgba(255,105,180,0.5), inset 0 0 12px rgba(255,105,180,0.1);
+      touch-action:manipulation; -webkit-user-select:none;
     }
-    @media (max-width:600px) {
-      #jumpBtn { display:block; }
+    #jumpBtn:active { background:rgba(255,105,180,0.5); transform:scale(0.93); }
+    /* Portrait orientation warning overlay */
+    #rotateOverlay {
+      display:none; position:fixed; inset:0; z-index:100;
+      background:#080810; flex-direction:column;
+      align-items:center; justify-content:center; gap:16px;
+    }
+    #rotateOverlay .rot-icon { font-size:64px; animation:rotAnim 2s ease-in-out infinite; }
+    #rotateOverlay p {
+      color:#fff; font-family:'Courier New',monospace;
+      font-size:1rem; letter-spacing:2px; text-align:center; padding:0 24px;
+      text-shadow:0 0 10px #ff69b4;
+    }
+    @keyframes rotAnim { 0%,100%{transform:rotate(0deg);}50%{transform:rotate(90deg);} }
+    /* Show jump button on touch screens */
+    @media (pointer:coarse) { #jumpBtn { display:block; } }
+    /* Landscape on small screens: compact HUD */
+    @media (max-height:480px) {
+      h1 { font-size:0.65rem; margin-bottom:2px; }
+      #hud { gap:3px; margin-bottom:2px; }
+      .score-item, #stageLabel { padding:1px 6px; font-size:0.62rem; }
+      #message { height:10px; font-size:0.58rem; margin-top:2px; }
     }
   </style>
 </head>
@@ -88,6 +109,11 @@
   <canvas id="gameCanvas" width="860" height="580"></canvas>
   <div id="message">SPACE / TAP TO START</div>
   <div id="jumpBtn">&#x1F6F9;</div>
+  <!-- Portrait warning overlay -->
+  <div id="rotateOverlay">
+    <div class="rot-icon">&#x1F4F1;</div>
+    <p>LANDSCAPE MODEでプレイ！<br>スマホを横にしてください</p>
+  </div>
 
 <script>
 // =====================================================
@@ -1741,6 +1767,48 @@ canvas.addEventListener('click',handleInput);
 canvas.addEventListener('touchstart',e=>{e.preventDefault();handleInput();},{passive:false});
 jumpBtn.addEventListener('touchstart',e=>{e.preventDefault();handleInput();},{passive:false});
 jumpBtn.addEventListener('click',handleInput);
+
+// ── Mobile: canvas auto-resize to fit viewport ──────────────────
+const rotateOverlay=document.getElementById('rotateOverlay');
+function resizeCanvas(){
+  const hudH=(document.getElementById('hud').offsetHeight||36)
+           +(document.querySelector('h1').offsetHeight||24)
+           +(document.getElementById('message').offsetHeight||18)+20;
+  const availW=window.innerWidth-8;
+  const availH=window.innerHeight-hudH;
+  // Fit by width or height, whichever is smaller
+  const byW=availW;
+  const byH=availH*(860/580);
+  const cssW=Math.min(860,byW,byH);
+  canvas.style.width=cssW+'px';
+  canvas.style.height=(cssW*(580/860))+'px';
+}
+function checkOrientation(){
+  const isMobile=('ontouchstart' in window)||window.innerWidth<1024;
+  const isPortrait=window.innerHeight>window.innerWidth;
+  const isSmall=window.innerWidth<600||window.innerHeight<400;
+  // Show overlay only on small touch screens in portrait
+  if(isMobile&&isPortrait&&isSmall){
+    rotateOverlay.style.display='flex';
+  } else {
+    rotateOverlay.style.display='none';
+    resizeCanvas();
+  }
+}
+window.addEventListener('resize',checkOrientation);
+window.addEventListener('orientationchange',()=>setTimeout(checkOrientation,200));
+checkOrientation();
+
+// ── Swipe-up to jump ────────────────────────────────────────────
+let swipeSY=null;
+canvas.addEventListener('touchstart',e=>{ swipeSY=e.touches[0].clientY; },{passive:true});
+canvas.addEventListener('touchend',e=>{
+  if(swipeSY!==null){
+    const dy=swipeSY-e.changedTouches[0].clientY;
+    if(dy>30){ handleInput(); } // swipe up threshold 30px
+    swipeSY=null;
+  }
+},{passive:true});
 
 // Init hi-score
 (function(){const lb=getLeaderboard();if(lb.length>0){hiScore=lb[0].score;hiScoreEl.textContent=hiScore;}})();
